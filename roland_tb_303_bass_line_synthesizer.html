@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roland TB-303 Bass Line</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 30%, #2a2d32 0%, #141619 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 16px;
+      color: #1a1a1a;
+      overflow-x: hidden;
+    }
+
+    /* Outer chassis wrapper */
+    .tb303-shell {
+      width: 100%;
+      max-width: 1060px;
+      background: linear-gradient(180deg, #d7d8d3 0%, #c8c9c4 45%, #b8b9b4 100%);
+      border-radius: 6px;
+      padding: 6px;
+      box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.75),
+        0 2px 0 rgba(255, 255, 255, 0.6) inset,
+        0 -4px 6px rgba(0, 0, 0, 0.35) inset;
+      border: 1px solid #8a8b86;
+    }
+
+    /* Brushed aluminum inner face */
+    .tb303-face {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255,255,255,0.03) 0px,
+          rgba(255,255,255,0.03) 1px,
+          rgba(0,0,0,0.02) 1px,
+          rgba(0,0,0,0.02) 2px
+        ),
+        linear-gradient(180deg, #d5d6d0 0%, #cfcfc9 50%, #c5c6c0 100%);
+      border: 1px solid #969792;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    /* Horizontal groove dividers */
+    .groove {
+      height: 3px;
+      background: linear-gradient(180deg, #7e807a 0%, #9b9c96 40%, #ecece6 100%);
+      width: 100%;
+    }
+    .v-divider {
+      width: 2px;
+      background: linear-gradient(90deg, #7d7e79 0%, #ecece6 100%);
+    }
+
+    /* Engraved typography */
+    .lbl {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #181818;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .lbl-sm {
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #1f1f1f;
+      text-transform: uppercase;
+    }
+    .lbl-orange {
+      color: #c84b18;
+      font-weight: 800;
+    }
+    .box-badge {
+      background: #1a1a1a;
+      color: #ecece6;
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 1px;
+      display: inline-block;
+      line-height: 1.1;
+    }
+    .outline-badge {
+      border: 1px solid #222;
+      font-size: 7.5px;
+      font-weight: 700;
+      padding: 1px 4px;
+      display: inline-block;
+      line-height: 1.1;
+      background: rgba(255,255,255,0.2);
+    }
+
+    /* Rotary Knob */
+    .knob-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: ns-resize;
+    }
+    .knob-ticks {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .knob-ticks.lg {
+      width: 82px;
+      height: 82px;
+    }
+    .tick {
+      position: absolute;
+      width: 1.5px;
+      height: 5px;
+      background: #1e1e1e;
+      transform-origin: center 29px;
+      top: 0;
+      left: 50%;
+      margin-left: -0.75px;
+    }
+    .knob-ticks.lg .tick {
+      height: 7px;
+      transform-origin: center 41px;
+    }
+    .knob-body {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background:
+        conic-gradient(from 0deg, #b6b7b2, #f2f2ee, #8d8e89, #e5e5e0, #777873, #dcdcd7, #b6b7b2);
+      border: 2px solid #2a2a2a;
+      box-shadow:
+        0 4px 8px rgba(0,0,0,0.45),
+        0 1px 2px rgba(255,255,255,0.6) inset;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .knob-body.lg {
+      width: 56px;
+      height: 56px;
+    }
+    .knob-cap {
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f5f5f1 0%, #c8c9c4 55%, #8f908b 100%);
+      border: 1px solid #6b6c67;
+      position: relative;
+      transition: transform 0.04s linear;
+    }
+    .knob-indicator {
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      width: 2.5px;
+      height: 10px;
+      margin-left: -1.25px;
+      background: #222;
+      border-radius: 1px;
+    }
+    .knob-body.lg .knob-indicator {
+      height: 13px;
+      width: 3px;
+      margin-left: -1.5px;
+    }
+
+    /* Selector Rotary (Chickenhead / Bar Knob) */
+    .selector-body {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #666 0%, #2c2c2c 60%, #111 100%);
+      border: 2px solid #1e1e1e;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .selector-bar {
+      width: 50px;
+      height: 18px;
+      background: linear-gradient(180deg, #f3f3ef 0%, #b8b9b4 45%, #787974 100%);
+      border: 1px solid #2b2b2b;
+      border-radius: 3px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.7) inset;
+      position: relative;
+      transition: transform 0.12s ease-out;
+    }
+    .selector-bar::after {
+      content: '';
+      position: absolute;
+      right: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 3px;
+      background: #1a1a1a;
+      border-radius: 1px;
+    }
+
+    /* Red LED */
+    .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #8a1f1f 0%, #4b0909 65%, #2a0303 100%);
+      border: 1px solid #222;
+      box-shadow: 0 1px 1px rgba(255,255,255,0.35);
+      transition: all 0.06s ease;
+    }
+    .led.on {
+      background: radial-gradient(circle at 35% 35%, #ff9d8f 0%, #ff2a1a 45%, #b30000 100%);
+      box-shadow: 0 0 6px #ff2a1a, 0 0 12px rgba(255, 42, 26, 0.8);
+    }
+
+    /* Metallic rectangular buttons */
+    .metal-btn {
+      background: linear-gradient(180deg, #f1f1ed 0%, #d4d5d0 45%, #aeafa9 100%);
+      border: 1px solid #454642;
+      border-bottom: 2px solid #2b2c28;
+      border-radius: 2px;
+      box-shadow:
+        0 2px 3px rgba(0,0,0,0.4),
+        0 1px 0 rgba(255,255,255,0.9) inset;
+      cursor: pointer;
+      transition: transform 0.05s, box-shadow 0.05s;
+    }
+    .metal-btn:active, .metal-btn.pressed {
+      transform: translateY(1px);
+      box-shadow:
+        0 1px 1px rgba(0,0,0,0.5),
+        0 1px 2px rgba(0,0,0,0.25) inset;
+      background: linear-gradient(180deg, #d9dad5 0%, #c0c1bc 50%, #a2a39e 100%);
+    }
+
+    /* Sequencer keys layout */
+    .seq-bezel {
+      background: linear-gradient(180deg, #b8b9b4 0%, #d5d6d0 12%, #c9cac4 100%);
+      border: 2px solid #90918c;
+      border-radius: 2px;
+      padding: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25) inset;
+    }
+    .black-key-bar {
+      background: #141414;
+      color: #f0f0ea;
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 2px 0;
+    }
+    .white-key {
+      background: linear-gradient(180deg, #f3f3ee 0%, #e5e6e0 85%, #d6d7d1 100%);
+      border: 1px solid #484844;
+      border-radius: 1px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 6px;
+      position: relative;
+      height: 112px;
+    }
+    .black-key-slot {
+      position: absolute;
+      top: 0;
+      width: 24px;
+      height: 54px;
+      background: #161616;
+      border-radius: 0 0 2px 2px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0 6px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    /* Waveform toggle button */
+    .wave-toggle {
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 2px;
+      transition: background 0.15s;
+    }
+    .wave-toggle:hover {
+      background: rgba(0,0,0,0.08);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Roland TB-303 Chassis -->
+  <div class="tb303-shell">
+    <div class="tb303-face">
+
+      <!-- ================= TOP STRIP ================= -->
+      <div class="flex flex-wrap lg:flex-nowrap items-stretch px-4 py-2 gap-3 relative">
+
+        <!-- Left: Logo & Jacks -->
+        <div class="flex flex-col justify-between min-w-[200px] lg:w-[23%]">
+          <div class="flex items-start justify-between text-[7.5px] font-extrabold text-[#1a1a1a]">
+            <div class="flex flex-col items-center"><span>▲</span><span>MIX IN</span></div>
+            <div id="waveformToggle" class="wave-toggle flex flex-col items-center" title="Click to toggle Sawtooth / Square waveform">
+              <svg width="36" height="10" viewBox="0 0 36 10" fill="none" stroke="#181818" stroke-width="1.5">
+                <path id="waveSvgSaw" d="M1 8 L7 2 L7 8 L13 2 L13 8" stroke-opacity="1" />
+                <path id="waveSvgSqr" d="M21 8 L21 2 L27 2 L27 8 L33 8 L33 2" stroke-opacity="0.35" />
+              </svg>
+              <span>WAVEFORM (<span id="waveLabel">SAW</span>)</span>
+            </div>
+            <div class="flex flex-col items-center"><span>▲</span><span>SYNC IN</span></div>
+          </div>
+
+          <div class="flex items-center gap-1.5 my-1">
+            <!-- Roland stylized R icon -->
+            <svg width="44" height="24" viewBox="0 0 44 24" fill="none" stroke="#1a1a1a" stroke-width="2.2">
+              <path d="M2 22V2h36c3 0 4 2 4 4s-1 4-4 4H10v12" />
+              <path d="M10 14h26l6 8" />
+              <path d="M6 22V6h30" stroke-width="1.4" />
+            </svg>
+            <span class="text-[31px] font-bold tracking-tight leading-none text-[#161616]" style="letter-spacing:-0.04em;">Roland</span>
+          </div>
+        </div>
+
+        <div class="v-divider hidden lg:block my-1"></div>
+
+        <!-- Center: 6 Synth Control Knobs -->
+        <div class="flex-1 flex items-center justify-around gap-1 py-1">
+          <div class="knob-wrap" data-knob="tuning" data-min="-12" data-max="12" data-val="0">
+            <span class="lbl mb-1">TUNING</span>
+            <div class="knob-ticks"></div>
+          </div>
+          <div class="knob-wrap" data-knob="cutoff" data-min="80" data-max="4000" data-val="620">
+            <span class="lbl mb-1">CUT OFF FREQ</span>
+            <div class="knob-ticks"></div>
+          </div>
+          <div class="knob-wrap" data-knob="resonance" data-min="0.5" data-max="22" data-val="12">
+            <span class="lbl mb-1">RESONANCE</span>
+            <div class="knob-ticks"></div>
+          </div>
+          <div class="knob-wrap" data-knob="envmod" data-min="0" data-max="4000" data-val="1850">
+            <span class="lbl mb-1">ENV MOD</span>
+            <div class="knob-ticks"></div>
+          </div>
+          <div class="knob-wrap" data-knob="decay" data-min="0.06" data-max="0.7" data-val="0.24">
+            <span class="lbl mb-1">DECAY</span>
+            <div class="knob-ticks"></div>
+          </div>
+          <div class="knob-wrap" data-knob="accent" data-min="0" data-max="1" data-val="0.7">
+            <span class="lbl mb-1">ACCENT</span>
+            <div class="knob-ticks"></div>
+          </div>
+        </div>
+
+        <div class="v-divider hidden lg:block my-1"></div>
+
+        <!-- Right: Bass Line Logo & Output labels -->
+        <div class="flex flex-col justify-between min-w-[200px] lg:w-[24%]">
+          <div class="flex items-start justify-between text-[7.5px] font-extrabold text-[#1a1a1a]">
+            <div class="flex flex-col items-center"><span>▲</span><span>CV</span></div>
+            <div class="flex flex-col items-center"><span>▲</span><span>GATE</span></div>
+            <div class="flex flex-col items-center"><span>▲</span><span>HEADPHONE</span></div>
+            <div class="flex flex-col items-center"><span>▲</span><span>OUTPUT</span></div>
+            <div class="flex flex-col items-center"><span>▲</span><span>DC 9V</span></div>
+          </div>
+          <div class="text-right my-1 pr-1">
+            <span class="text-[28px] font-semibold tracking-tight text-[#161616]" style="font-family:'Inter', sans-serif; letter-spacing: 0.02em;">Bass Line</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="groove"></div>
+
+      <!-- ================= MIDDLE STRIP ================= -->
+      <div class="flex flex-wrap md:flex-nowrap items-center justify-between px-6 md:px-10 py-5 gap-6">
+
+        <!-- TEMPO -->
+        <div class="knob-wrap" data-knob="tempo" data-min="60" data-max="220" data-val="132">
+          <span class="lbl mb-1.5 text-[10px]">TEMPO</span>
+          <div class="knob-ticks lg"></div>
+          <div class="flex justify-between w-[84px] -mt-2 text-[7px] font-bold">
+            <span>SLOW</span><span>FAST</span>
+          </div>
+        </div>
+
+        <!-- TRACK / PATT. GROUP -->
+        <div class="flex flex-col items-center relative">
+          <div class="flex items-center gap-1 mb-2">
+            <span class="box-badge">TRACK</span>
+            <span class="lbl text-[10px]">PATT. GROUP</span>
+          </div>
+          <div class="relative w-[112px] h-[84px] flex items-center justify-center">
+            <span class="lbl-sm absolute left-0 bottom-2">I</span>
+            <span class="lbl-sm absolute left-3 bottom-4">1■</span>
+            <span class="lbl-sm absolute left-3 top-5">2■</span>
+            <span class="lbl-sm absolute left-6 top-1">3■</span>
+            <span class="lbl-sm absolute left-10 -top-1.5">II■4■</span>
+            <span class="lbl-sm absolute right-6 -top-1.5">5■III</span>
+            <span class="lbl-sm absolute right-3 top-4">■6</span>
+            <span class="lbl-sm absolute right-3 bottom-4">7■</span>
+            <span class="lbl-sm absolute right-0 bottom-2">IV</span>
+            <div class="selector-body mt-2" id="pattGroupSel" title="Click to switch Pattern Group (Preset)">
+              <div class="selector-bar" style="transform: rotate(-125deg);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE -->
+        <div class="flex flex-col items-center">
+          <span class="lbl text-[10px] mb-2">MODE</span>
+          <div class="flex items-center gap-2">
+            <div class="selector-body" id="modeSel" title="Click to cycle Mode">
+              <div class="selector-bar" style="transform: rotate(22deg);"></div>
+            </div>
+            <div class="flex flex-col text-[7.5px] font-extrabold leading-[1.35] gap-1">
+              <div class="flex items-center gap-1">
+                <span>■ WRITE</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span>■ PLAY</span>
+                <span class="border-l border-black pl-1 text-[6.5px]">TRACK</span>
+              </div>
+              <div class="flex items-center gap-1 mt-1">
+                <span>■ PLAY</span>
+                <span class="border-l border-black pl-1 text-[6.5px]">PATTERN</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span>■ WRITE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TB-303 Badge -->
+        <div class="flex flex-col items-end justify-center px-2">
+          <div class="text-[28px] font-medium tracking-wider leading-none text-[#181818] border-b border-[#181818] pb-0.5 w-full text-right">TB-303</div>
+          <div class="text-[14px] font-medium tracking-tight text-[#1e1e1e] pt-0.5">Computer Controlled</div>
+        </div>
+
+        <!-- VOLUME -->
+        <div class="knob-wrap" data-knob="volume" data-min="0" data-max="1" data-val="0.72">
+          <span class="lbl mb-1.5 text-[10px]">VOLUME</span>
+          <div class="knob-ticks lg"></div>
+          <div class="flex justify-between w-[88px] -mt-2 text-[7px] font-bold">
+            <span>POWER SW OFF</span><span>MAX</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="groove"></div>
+
+      <!-- ================= BOTTOM SEQUENCER SECTION ================= -->
+      <div class="p-3 bg-[#c8c9c4]">
+        <div class="seq-bezel">
+          <div class="grid grid-cols-12 gap-1.5 items-stretch">
+
+            <!-- Left Column: Pattern Clear & RUN/STOP -->
+            <div class="col-span-2 md:col-span-1 flex flex-col gap-1.5 min-w-[78px]">
+              <div class="border border-[#7b7c77] bg-[#d3d4ce] p-1.5 flex flex-col items-center justify-between flex-1">
+                <div class="flex items-center gap-1">
+                  <span class="outline-badge italic">D.C.</span>
+                  <span class="outline-badge text-[6.5px]">BAR RESET</span>
+                </div>
+                <span class="lbl-sm my-1 text-center">PATTERN CLEAR</span>
+                <button id="clearBtn" class="metal-btn w-9 h-4" title="Clear / Restore Pattern"></button>
+              </div>
+              <div class="border border-[#7b7c77] bg-[#d3d4ce] p-2 flex flex-col items-center justify-center flex-[1.5]">
+                <div class="flex items-center gap-1.5 mb-1.5 text-[6.5px] font-extrabold">
+                  <span>RUN</span>
+                  <div id="runLed" class="led"></div>
+                  <span>BATTERY</span>
+                </div>
+                <button id="runStopBtn" class="metal-btn w-12 h-9" title="Start / Stop TB-303 Sequencer"></button>
+                <span class="lbl-sm mt-1.5">RUN/STOP</span>
+              </div>
+            </div>
+
+            <!-- Middle-Left: PITCH MODE & FUNCTION -->
+            <div class="col-span-2 md:col-span-1 flex flex-col gap-1.5 min-w-[68px]">
+              <div class="bg-[#161616] text-[#f0f0ea] p-1.5 flex flex-col items-center justify-between flex-1">
+                <span class="lbl-sm text-[#f0f0ea] text-center">PITCH MODE</span>
+                <div id="pitchLed" class="led my-1"></div>
+                <button id="pitchBtn" class="metal-btn w-9 h-4"></button>
+              </div>
+              <div class="border border-[#7b7c77] bg-[#d3d4ce] p-1.5 flex flex-col items-center justify-between flex-[1.5]">
+                <div class="flex items-center justify-between w-full">
+                  <span class="lbl-sm">FUNCTION</span>
+                  <div class="led"></div>
+                </div>
+                <div class="flex items-center gap-1.5 my-1">
+                  <button class="metal-btn w-3.5 h-8"></button>
+                  <span class="text-[6.5px] font-bold leading-tight">NORMAL<br>MODE</span>
+                </div>
+                <span class="box-badge">BAR</span>
+              </div>
+            </div>
+
+            <!-- Center: C - C Mini Keyboard / Step Buttons -->
+            <div class="col-span-12 md:col-span-6 flex flex-col border border-[#5a5b57] bg-[#d3d4ce]">
+              <!-- Black top note strip -->
+              <div class="black-key-bar">
+                <span>C</span><span>C#</span><span>D</span><span>D#</span><span>E</span>
+                <span>F</span><span>F#</span><span>G</span><span>G#</span><span>A</span><span>A#</span><span>B</span><span>C</span>
+              </div>
+
+              <!-- Keys container -->
+              <div class="grid grid-cols-8 flex-1 relative" id="keyboardKeys">
+                <!-- White keys generated by JS with overlaid black keys -->
+              </div>
+
+              <!-- Bottom orange pattern / selector labels -->
+              <div class="bg-[#161616] text-[#f0f0ea] px-2 py-0.5 flex items-center justify-between text-[8px] font-extrabold">
+                <span class="lbl-orange">PATTERN</span>
+                <span class="lbl-orange">1</span><span class="lbl-orange">2</span><span class="lbl-orange">3</span>
+                <span class="lbl-orange">4</span><span class="lbl-orange">5</span><span class="lbl-orange">6</span>
+                <span class="lbl-orange">7</span><span class="lbl-orange">8</span>
+              </div>
+              <div class="bg-[#d3d4ce] px-2 py-1 flex items-center justify-between text-[8px] font-extrabold border-t border-[#7b7c77]">
+                <span>SELECTOR</span>
+                <span class="box-badge">1</span>
+                <span class="box-badge">2</span>
+                <span class="box-badge">3</span>
+                <span class="box-badge">4</span>
+                <span class="box-badge">5</span>
+                <span class="box-badge">6</span>
+                <span class="box-badge">7</span>
+                <span class="box-badge">8</span>
+              </div>
+            </div>
+
+            <!-- Middle-Right: TIME MODE, TRANSPOSE, ACCENT, SLIDE -->
+            <div class="col-span-8 md:col-span-3 flex flex-col border border-[#7b7c77] bg-[#d3d4ce]">
+              <div class="flex flex-col items-center justify-center p-1.5 border-b border-[#7b7c77]">
+                <span class="lbl-sm">TIME MODE</span>
+                <div class="led my-1"></div>
+                <div class="flex items-center justify-around w-full text-[9px] font-bold">
+                  <span>● ♪</span>
+                  <span>○ ♫</span>
+                  <span>— 𝄾</span>
+                  <button class="metal-btn w-7 h-3"></button>
+                </div>
+              </div>
+              <div class="grid grid-cols-4 flex-1 text-center">
+                <div class="flex flex-col items-center justify-between p-1 border-r border-[#7b7c77]">
+                  <span class="lbl-sm text-[7px]">DOWN</span>
+                  <div class="led"></div>
+                  <button id="downBtn" class="metal-btn w-3.5 h-8 my-1" title="Transpose Down"></button>
+                  <span class="lbl-sm text-[6.5px]">STEP</span>
+                  <span class="box-badge">9</span>
+                </div>
+                <div class="flex flex-col items-center justify-between p-1 border-r border-[#7b7c77]">
+                  <span class="lbl-sm text-[7px]">UP</span>
+                  <div class="led"></div>
+                  <button id="upBtn" class="metal-btn w-3.5 h-8 my-1" title="Transpose Up"></button>
+                  <span class="lbl-sm text-[6.5px]">𝅘𝅥𝅮𝅘𝅥𝅮𝅘𝅥𝅮</span>
+                  <span class="box-badge">0</span>
+                </div>
+                <div class="flex flex-col items-center justify-between p-1 border-r border-[#7b7c77]">
+                  <span class="lbl-sm text-[7px]">ACCENT</span>
+                  <div id="accentLed" class="led"></div>
+                  <button id="accentBtn" class="metal-btn w-3.5 h-8 my-1" title="Toggle Accent on Active Step"></button>
+                  <span class="lbl-orange text-[7.5px]">A</span>
+                  <span class="box-badge">100</span>
+                </div>
+                <div class="flex flex-col items-center justify-between p-1">
+                  <span class="lbl-sm text-[7px]">SLIDE</span>
+                  <div id="slideLed" class="led"></div>
+                  <button id="slideBtn" class="metal-btn w-3.5 h-8 my-1" title="Toggle Slide on Active Step"></button>
+                  <span class="lbl-orange text-[7.5px]">B</span>
+                  <span class="box-badge">200</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: BACK & WRITE/NEXT -->
+            <div class="col-span-4 md:col-span-1 flex flex-col gap-1.5 min-w-[76px]">
+              <div class="border border-[#7b7c77] bg-[#d3d4ce] p-1.5 flex flex-col items-center justify-between flex-1">
+                <span class="outline-badge italic">§</span>
+                <span class="lbl-sm">BACK</span>
+                <button id="backBtn" class="metal-btn w-8 h-4"></button>
+              </div>
+              <div class="border border-[#7b7c77] bg-[#d3d4ce] p-2 flex flex-col items-center justify-center flex-[1.5]">
+                <span class="outline-badge italic mb-1.5">D.S.</span>
+                <button id="writeBtn" class="metal-btn w-12 h-9" title="Step Forward"></button>
+                <span class="lbl-sm mt-1">WRITE/NEXT</span>
+                <span class="text-[6.5px] font-bold">TAP</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Helpful subtle footer tip -->
+  <div class="mt-4 text-xs text-neutral-400 text-center flex flex-wrap items-center justify-center gap-4">
+    <span>Press <strong class="text-neutral-200">RUN/STOP</strong> to hear the acid bassline</span>
+    <span>•</span>
+    <span>Drag knobs up/down to tweak filter &amp; resonance</span>
+    <span>•</span>
+    <span>Click <strong class="text-neutral-200">PATT. GROUP</strong> to switch grooves</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SYNTHESIZER STATE & CLASSIC TB-303 PRESET PATTERNS
+    // =========================================================================
+    const state = {
+      tuning: 0,
+      cutoff: 620,
+      resonance: 12,
+      envmod: 1850,
+      decay: 0.24,
+      accent: 0.7,
+      tempo: 132,
+      volume: 0.72,
+      waveform: 'sawtooth', // 'sawtooth' | 'square'
+      transpose: 0,
+      isPlaying: false,
+      currentStep: 0,
+      groupIndex: 0,
+      modeIndex: 2 // Pattern Play
+    };
+
+    // Note frequencies relative to C2
+    const noteSemis = { 'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11, 'C2': 12 };
+    const semiToFreq = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+
+    // 4 classic acid patterns
+    const presets = [
+      // Classic Phuture-style acid line
+      [
+        { n: 'C', oct: 2, a: 1, s: 0, on: 1 }, { n: 'C', oct: 3, a: 0, s: 1, on: 1 },
+        { n: 'D#', oct: 2, a: 0, s: 0, on: 1 }, { n: 'C', oct: 2, a: 1, s: 0, on: 1 },
+        { n: 'F', oct: 2, a: 0, s: 1, on: 1 }, { n: 'G', oct: 2, a: 0, s: 0, on: 1 },
+        { n: 'C', oct: 2, a: 0, s: 0, on: 1 }, { n: 'A#', oct: 1, a: 1, s: 1, on: 1 },
+        { n: 'C', oct: 2, a: 0, s: 0, on: 1 }, { n: 'C', oct: 3, a: 1, s: 0, on: 1 },
+        { n: 'G', oct: 2, a: 0, s: 1, on: 1 }, { n: 'F#', oct: 2, a: 0, s: 0, on: 1 },
+        { n: 'F', oct: 2, a: 1, s: 0, on: 1 }, { n: 'D#', oct: 2, a: 0, s: 1, on: 1 },
+        { n: 'C', oct: 2, a: 0, s: 0, on: 1 }, { n: 'G', oct: 1, a: 1, s: 0, on: 1 },
+      ],
+      // Squelchy octave bounce
+      [
+        { n: 'A', oct: 1, a: 1, s: 0, on: 1 }, { n: 'A', oct: 2, a: 0, s: 0, on: 1 },
+        { n: 'A', oct: 1, a: 0, s: 0, on: 1 }, { n: 'G', oct: 2, a: 1, s: 1, on: 1 },
+        { n: 'A', oct: 2, a: 0, s: 0, on: 1 }, { n: 'C', oct: 3, a: 1, s: 0, on: 1 },
+        { n: 'A', oct: 1, a: 0, s: 1, on: 1 }, { n: 'E', oct: 2, a: 0, s: 0, on: 1 },
+        { n: 'A', oct: 1, a: 1, s: 0, on: 1 }, { n: 'A', oct: 2, a: 0, s: 1, on: 1 },
+        { n: 'B', oct: 2, a: 0, s: 0, on: 1 }, { n: 'C', oct: 3, a: 1, s: 0, on: 1 },
+        { n: 'G', oct: 2, a: 0, s: 0, on: 1 }, { n: 'E', oct: 2, a: 0, s: 1, on: 1 },
+        { n: 'D', oct: 2, a: 1, s: 0, on: 1 }, { n: 'C', oct: 2, a: 0, s: 0, on: 1 },
+      ],
+      // Hypnotic minimal
+      [
+        { n: 'F', oct: 2, a: 1, s: 0, on: 1 }, { n: 'F', oct: 2, a: 0, s: 0, on: 0 },
+        { n: 'F', oct: 2, a: 0, s: 1, on: 1 }, { n: 'G#', oct: 2, a: 1, s: 0, on: 1 },
+        { n: 'C', oct: 3, a: 0, s: 1, on: 1 }, { n: 'C', oct: 2, a: 0, s: 0, on: 1 },
+        { n: 'D#', oct: 2, a: 1, s: 0, on: 1 }, { n: 'F', oct: 2, a: 0, s: 0, on: 1 },
+        { n: 'F', oct: 2, a: 0, s: 0, on: 1 }, { n: 'F', oct: 3, a: 1, s: 1, on: 1 },
+        { n: 'D#', oct: 3, a: 0, s: 0, on: 1 }, { n: 'C', oct: 3, a: 0, s: 0, on: 0 },
+        { n: 'G#', oct: 2, a: 1, s: 0, on: 1 }, { n: 'G', oct: 2, a: 0, s: 1, on: 1 },
+        { n: 'F', oct: 2, a: 0, s: 0, on: 1 }, { n: 'D#', oct: 2, a: 0, s: 0, on: 1 },
+      ]
+    ];
+
+    let pattern = JSON.parse(JSON.stringify(presets[0]));
+
+    // =========================================================================
+    // 2. BUILD MINI KEYBOARD (C to C with overlaid black keys)
+    // =========================================================================
+    const keyboardEl = document.getElementById('keyboardKeys');
+    const whiteNotes = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C2'];
+    const blackMap = { 0: 'C#', 1: 'D#', 3: 'F#', 4: 'G#', 5: 'A#' };
+    const noteLedEls = {};
+
+    whiteNotes.forEach((n, idx) => {
+      const wk = document.createElement('div');
+      wk.className = 'white-key';
+      wk.innerHTML = `
+        <div class="led mb-2" data-note-led="${n}"></div>
+        <button class="metal-btn w-4 h-7" data-note="${n}" title="Play ${n}"></button>
+      `;
+      if (blackMap[idx]) {
+        const bn = blackMap[idx];
+        const bk = document.createElement('div');
+        bk.className = 'black-key-slot';
+        bk.style.right = '-12px';
+        bk.innerHTML = `
+          <div class="led" data-note-led="${bn}"></div>
+          <button class="metal-btn w-3 h-6" data-note="${bn}" title="Play ${bn}"></button>
+        `;
+        wk.appendChild(bk);
+      }
+      keyboardEl.appendChild(wk);
+    });
+
+    document.querySelectorAll('[data-note-led]').forEach(el => {
+      noteLedEls[el.dataset.noteLed] = el;
+    });
+
+    // Clicking keyboard plays note immediately
+    keyboardEl.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('[data-note]');
+      if (!btn) return;
+      const note = btn.dataset.note;
+      initAudio();
+      triggerNote(note, 2, true, false, audioCtx.currentTime);
+      flashNoteLed(note);
+      // If paused, also write into current step
+      if (!state.isPlaying) {
+        pattern[state.currentStep].n = note === 'C2' ? 'C' : note;
+        pattern[state.currentStep].oct = note === 'C2' ? 3 : 2;
+        pattern[state.currentStep].on = 1;
+      }
+    });
+
+    function flashNoteLed(note) {
+      Object.values(noteLedEls).forEach(el => el.classList.remove('on'));
+      const key = noteLedEls[note] ? note : 'C';
+      if (noteLedEls[key]) noteLedEls[key].classList.add('on');
+    }
+
+    // =========================================================================
+    // 3. BUILD & WIRE ROTARY KNOBS (Drag vertically, dblclick reset)
+    // =========================================================================
+    document.querySelectorAll('.knob-wrap').forEach(wrap => {
+      const name = wrap.dataset.knob;
+      const min = parseFloat(wrap.dataset.min);
+      const max = parseFloat(wrap.dataset.max);
+      const defaultVal = parseFloat(wrap.dataset.val);
+      const ticksBox = wrap.querySelector('.knob-ticks');
+      const isLg = ticksBox.classList.contains('lg');
+
+      // Generate 11 radial ticks
+      for (let i = 0; i <= 10; i++) {
+        const t = document.createElement('div');
+        t.className = 'tick';
+        const deg = -135 + (i * 27);
+        t.style.transform = `rotate(${deg}deg)`;
+        ticksBox.appendChild(t);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'knob-body' + (isLg ? ' lg' : '');
+      const cap = document.createElement('div');
+      cap.className = 'knob-cap';
+      const ind = document.createElement('div');
+      ind.className = 'knob-indicator';
+      cap.appendChild(ind);
+      body.appendChild(cap);
+      ticksBox.appendChild(body);
+
+      const updateVisual = (val) => {
+        const norm = (val - min) / (max - min);
+        const angle = -135 + norm * 270;
+        cap.style.transform = `rotate(${angle}deg)`;
+      };
+
+      updateVisual(state[name]);
+
+      let dragging = false;
+      let startY = 0;
+      let startVal = 0;
+
+      wrap.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        startY = e.clientY;
+        startVal = state[name];
+        wrap.setPointerCapture(e.pointerId);
+      });
+
+      wrap.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const delta = (startY - e.clientY) / 140;
+        let next = startVal + delta * (max - min);
+        next = Math.max(min, Math.min(max, next));
+        state[name] = next;
+        updateVisual(next);
+      });
+
+      wrap.addEventListener('pointerup', (e) => {
+        dragging = false;
+        wrap.releasePointerCapture(e.pointerId);
+      });
+
+      wrap.addEventListener('dblclick', () => {
+        state[name] = defaultVal;
+        updateVisual(defaultVal);
+      });
+    });
+
+    // =========================================================================
+    // 4. WEB AUDIO API TB-303 ACID ENGINE
+    // =========================================================================
+    let audioCtx = null;
+    let osc = null;
+    let filter = null;
+    let vca = null;
+    let masterGain = null;
+    let stepTimer = null;
+
+    function initAudio() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+      }
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      osc = audioCtx.createOscillator();
+      osc.type = state.waveform;
+      filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = state.cutoff;
+      filter.Q.value = state.resonance;
+      vca = audioCtx.createGain();
+      vca.gain.value = 0.0;
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = state.volume * 0.45;
+
+      osc.connect(filter);
+      filter.connect(vca);
+      vca.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+      osc.start();
+    }
+
+    function triggerNote(noteName, oct, accented, slide, time) {
+      if (!audioCtx) return;
+      osc.type = state.waveform;
+      masterGain.gain.setTargetAtTime(state.volume * 0.45, time, 0.01);
+
+      const midi = 12 * (oct + 1) + (noteSemis[noteName] ?? 0) + Math.round(state.tuning) + state.transpose;
+      const freq = semiToFreq(midi);
+
+      osc.frequency.cancelScheduledValues(time);
+      if (slide) {
+        osc.frequency.linearRampToValueAtTime(freq, time + 0.06);
+      } else {
+        osc.frequency.setValueAtTime(freq, time);
+      }
+
+      const accBoost = accented ? (1 + state.accent * 1.15) : 1;
+      const baseCut = Math.max(40, state.cutoff);
+      const peakCut = Math.min(18000, baseCut + state.envmod * accBoost);
+      const qVal = Math.min(28, state.resonance + (accented ? state.accent * 4 : 0));
+      const dec = accented ? Math.max(0.08, state.decay * 0.8) : state.decay;
+
+      filter.Q.setTargetAtTime(qVal, time, 0.008);
+      filter.frequency.cancelScheduledValues(time);
+      filter.frequency.setValueAtTime(peakCut, time);
+      filter.frequency.exponentialRampToValueAtTime(baseCut, time + dec);
+
+      vca.gain.cancelScheduledValues(time);
+      vca.gain.setValueAtTime(accented ? 1.0 : 0.72, time);
+      vca.gain.exponentialRampToValueAtTime(slide ? 0.45 : 0.001, time + dec + 0.04);
+    }
+
+    function stepLoop() {
+      if (!state.isPlaying) return;
+      const step = pattern[state.currentStep];
+      const now = audioCtx.currentTime;
+
+      document.getElementById('accentLed').classList.toggle('on', !!step.a);
+      document.getElementById('slideLed').classList.toggle('on', !!step.s);
+
+      if (step.on) {
+        triggerNote(step.n, step.oct, !!step.a, !!step.s, now);
+        flashNoteLed(step.n);
+      } else {
+        Object.values(noteLedEls).forEach(el => el.classList.remove('on'));
+      }
+
+      state.currentStep = (state.currentStep + 1) % pattern.length;
+      const stepMs = (60 / state.tempo / 4) * 1000;
+      stepTimer = setTimeout(stepLoop, stepMs);
+    }
+
+    // =========================================================================
+    // 5. BUTTON & SWITCH INTERACTIONS
+    // =========================================================================
+    const runStopBtn = document.getElementById('runStopBtn');
+    const runLed = document.getElementById('runLed');
+    runStopBtn.addEventListener('click', () => {
+      initAudio();
+      state.isPlaying = !state.isPlaying;
+      runLed.classList.toggle('on', state.isPlaying);
+      if (state.isPlaying) {
+        state.currentStep = 0;
+        stepLoop();
+      } else {
+        clearTimeout(stepTimer);
+        vca.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+        Object.values(noteLedEls).forEach(el => el.classList.remove('on'));
+      }
+    });
+
+    // Waveform toggle
+    document.getElementById('waveformToggle').addEventListener('click', () => {
+      state.waveform = state.waveform === 'sawtooth' ? 'square' : 'sawtooth';
+      document.getElementById('waveLabel').textContent = state.waveform === 'sawtooth' ? 'SAW' : 'SQR';
+      document.getElementById('waveSvgSaw').setAttribute('stroke-opacity', state.waveform === 'sawtooth' ? '1' : '0.3');
+      document.getElementById('waveSvgSqr').setAttribute('stroke-opacity', state.waveform === 'square' ? '1' : '0.3');
+    });
+
+    // Pattern Group selector
+    const pattGroupBar = document.querySelector('#pattGroupSel .selector-bar');
+    const groupAngles = [-125, -75, -25, 25];
+    document.getElementById('pattGroupSel').addEventListener('click', () => {
+      state.groupIndex = (state.groupIndex + 1) % presets.length;
+      pattern = JSON.parse(JSON.stringify(presets[state.groupIndex]));
+      pattGroupBar.style.transform = `rotate(${groupAngles[state.groupIndex]}deg)`;
+    });
+
+    // Mode selector
+    const modeBar = document.querySelector('#modeSel .selector-bar');
+    const modeAngles = [-35, -8, 22, 50];
+    document.getElementById('modeSel').addEventListener('click', () => {
+      state.modeIndex = (state.modeIndex + 1) % modeAngles.length;
+      modeBar.style.transform = `rotate(${modeAngles[state.modeIndex]}deg)`;
+    });
+
+    // Transpose
+    document.getElementById('downBtn').addEventListener('click', () => {
+      state.transpose = Math.max(-12, state.transpose - 1);
+    });
+    document.getElementById('upBtn').addEventListener('click', () => {
+      state.transpose = Math.min(12, state.transpose + 1);
+    });
+
+    // Toggle Accent / Slide on current step
+    document.getElementById('accentBtn').addEventListener('click', () => {
+      const idx = (state.currentStep + pattern.length - 1) % pattern.length;
+      pattern[idx].a = pattern[idx].a ? 0 : 1;
+      document.getElementById('accentLed').classList.toggle('on', !!pattern[idx].a);
+    });
+    document.getElementById('slideBtn').addEventListener('click', () => {
+      const idx = (state.currentStep + pattern.length - 1) % pattern.length;
+      pattern[idx].s = pattern[idx].s ? 0 : 1;
+      document.getElementById('slideLed').classList.toggle('on', !!pattern[idx].s);
+    });
+
+    // Pattern Clear / Reset
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      pattern = JSON.parse(JSON.stringify(presets[state.groupIndex]));
+    });
+
+    // Back / Write Next step navigation
+    document.getElementById('backBtn').addEventListener('click', () => {
+      state.currentStep = (state.currentStep - 1 + pattern.length) % pattern.length;
+    });
+    document.getElementById('writeBtn').addEventListener('click', () => {
+      state.currentStep = (state.currentStep + 1) % pattern.length;
+    });
+  </script>
+</body>
+</html>
